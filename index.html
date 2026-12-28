@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Committee Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-squad="ALL">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-shell" aria-labelledby="login-heading">
+    <div class="login-card card fade-rise">
+      <div class="brand-row">
+        <span class="brand-mark" aria-hidden="true">CH</span>
+        <div>
+          <h1 id="login-heading" class="login-title">Committee Hub</h1>
+          <p class="muted">Student squad task &amp; meeting workspace</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="stack-md" novalidate>
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" placeholder="e.g. acad_squad" required>
+        </div>
+
+        <div class="field">
+          <label for="login-squad">Squad</label>
+          <select id="login-squad" name="squad" required>
+            <option value="">Select squad</option>
+            <option value="Social Media">Social Media</option>
+            <option value="Academic">Academic</option>
+            <option value="Sports">Sports</option>
+            <option value="CR">CR</option>
+            <option value="Cultural">Cultural</option>
+            <option value="ALL">ALL (mentor)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        </div>
+
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+
+        <button id="login-submit" type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-brand">
+          <span class="brand-mark" aria-hidden="true">CH</span>
+          <div class="brand-text">
+            <span class="committee-name">Committee Hub</span>
+            <span id="header-squad" class="squad-label">—</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="refresh-btn" type="button" class="btn btn-ghost btn-sm" aria-label="Refresh data">Refresh</button>
+          <span id="header-avatar" class="avatar" aria-hidden="true">--</span>
+          <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Logout</button>
+        </div>
+      </div>
+
+      <nav class="app-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-tab is-active" data-page="home">Home</button>
+        <button type="button" class="nav-tab" data-page="meeting">Meeting mode</button>
+        <button type="button" class="nav-tab mentor-only" data-page="notes" hidden>Notes</button>
+        <button type="button" class="nav-tab mentor-only" data-page="mentor" hidden>Mentor view</button>
+      </nav>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- SKELETON LOADING STATE -->
+      <section id="loading-skeleton" class="stack-lg" aria-label="Loading workspace" hidden>
+        <div class="card skeleton-card">
+          <div class="skeleton-line w-30"></div>
+          <div class="skeleton-line w-60 h-lg"></div>
+          <div class="skeleton-line w-45"></div>
+        </div>
+        <div class="grid-two">
+          <div class="card skeleton-card">
+            <div class="skeleton-line w-40"></div>
+            <div class="skeleton-line w-90"></div>
+            <div class="skeleton-line w-75"></div>
+          </div>
+          <div class="card skeleton-card">
+            <div class="skeleton-line w-40"></div>
+            <div class="skeleton-line w-85"></div>
+            <div class="skeleton-line w-65"></div>
+          </div>
+        </div>
+        <div class="board-skeleton">
+          <div class="card skeleton-card"><div class="skeleton-line w-45"></div><div class="skeleton-line w-90 h-md"></div><div class="skeleton-line w-90 h-md"></div></div>
+          <div class="card skeleton-card"><div class="skeleton-line w-45"></div><div class="skeleton-line w-90 h-md"></div></div>
+          <div class="card skeleton-card"><div class="skeleton-line w-45"></div><div class="skeleton-line w-90 h-md"></div></div>
+        </div>
+      </section>
+
+      <!-- PAGE 1: HOME -->
+      <section id="page-home" class="page-view stack-lg" hidden>
+        <div id="mentor-squad-banner" class="card filter-banner fade-rise" hidden>
+          <div>
+            <span class="eyebrow">Mentor filter</span>
+            <p id="mentor-squad-banner-text" class="banner-text">Viewing all squads</p>
+          </div>
+          <button id="clear-squad-filter" type="button" class="btn btn-secondary btn-sm">Show all squads</button>
+        </div>
+
+        <!-- Hero Card: Next Major Event Countdown -->
+        <article id="hero-card" class="card hero-card fade-rise" aria-live="polite">
+          <div class="hero-top">
+            <div>
+              <span class="eyebrow">Next major event</span>
+              <h2 id="hero-title" class="hero-title">—</h2>
+              <p id="hero-meta" class="muted"></p>
+            </div>
+            <button id="hero-ics-btn" type="button" class="btn btn-ghost btn-sm" hidden>Download .ics</button>
+          </div>
+          <div id="hero-countdown" class="countdown-row" hidden>
+            <div class="countdown-unit">
+              <span id="cd-days" class="countdown-num">0</span>
+              <span class="countdown-label">days</span>
+            </div>
+            <div class="countdown-unit">
+              <span id="cd-hours" class="countdown-num">0</span>
+              <span class="countdown-label">hours</span>
+            </div>
+            <div class="countdown-unit">
+              <span id="cd-mins" class="countdown-num">0</span>
+              <span class="countdown-label">min</span>
+            </div>
+          </div>
+          <div id="hero-empty" class="empty-inline" hidden>
+            <p class="muted">No upcoming meetings or events scheduled yet.</p>
+            <button id="hero-empty-action" type="button" class="btn btn-secondary btn-sm">Go to Notes</button>
+          </div>
+        </article>
+
+        <!-- Progress + Reminders + Announcements -->
+        <div class="home-top-grid">
+          <article class="card fade-rise">
+            <div class="card-head">
+              <h2>Squad progress</h2>
+              <span id="progress-count" class="count-pill">0 of 0</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-wrap">
+              <div id="progress-fill" class="progress-fill" style="width:0%"></div>
+            </div>
+            <p id="progress-pct" class="muted progress-caption">0% Done</p>
+          </article>
+
+          <article class="card fade-rise">
+            <div class="card-head">
+              <h2>Reminders</h2>
+              <span class="muted small-text">Today &amp; next 7 days</span>
+            </div>
+            <div id="reminders-list" class="stack-sm"></div>
+          </article>
+        </div>
+
+        <article class="card fade-rise">
+          <div class="card-head">
+            <h2>Announcements</h2>
+            <span class="muted small-text">Pinned first, then newest</span>
+          </div>
+          <div id="announcements-list" class="stack-sm"></div>
+        </article>
+
+        <!-- Raise a Task Form -->
+        <article class="card fade-rise">
+          <div class="card-head">
+            <h2>Raise a task</h2>
+            <span id="raise-squad-tag" class="squad-badge"></span>
+          </div>
+          <form id="raise-task-form" class="raise-form" novalidate>
+            <div class="field raise-title">
+              <label for="task-title">Task title</label>
+              <input id="task-title" name="title" type="text" placeholder="Describe the action item" required>
+            </div>
+            <div class="field mentor-only-inline" id="task-squad-field" hidden>
+              <label for="task-squad">Squad</label>
+              <select id="task-squad" name="squad">
+                <option value="Social Media">Social Media</option>
+                <option value="Academic">Academic</option>
+                <option value="Sports">Sports</option>
+                <option value="CR">CR</option>
+                <option value="Cultural">Cultural</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="task-owner">Owner</label>
+              <select id="task-owner" name="owner">
+                <option value="">Unassigned</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="task-deadline">Deadline</label>
+              <input id="task-deadline" name="deadline" type="date">
+            </div>
+            <div class="field raise-action">
+              <button id="raise-task-submit" type="submit" class="btn btn-primary">Add task</button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Task Board -->
+        <section aria-labelledby="board-heading" class="stack-sm">
+          <div class="section-head">
+            <h2 id="board-heading">Task board</h2>
+            <span class="muted small-text">Swipe sideways on mobile</span>
+          </div>
+          <div id="task-board" class="task-board">
+            <div class="board-col card" data-status="To do">
+              <div class="col-head">
+                <h3>To do</h3>
+                <span class="count-pill" id="count-todo">0</span>
+              </div>
+              <div id="col-todo" class="col-cards"></div>
+            </div>
+            <div class="board-col card" data-status="In progress">
+              <div class="col-head">
+                <h3>In progress</h3>
+                <span class="count-pill" id="count-inprogress">0</span>
+              </div>
+              <div id="col-inprogress" class="col-cards"></div>
+            </div>
+            <div class="board-col card" data-status="Done">
+              <div class="col-head">
+                <h3>Done</h3>
+                <span class="count-pill" id="count-done">0</span>
+              </div>
+              <div id="col-done" class="col-cards"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- PAGE 2: MEETING MODE -->
+      <section id="page-meeting" class="page-view meeting-mode stack-lg" hidden>
+        <div class="meeting-header fade-rise">
+          <span class="eyebrow">Meeting mode</span>
+          <h2>Live committee readout</h2>
+          <p class="muted">High-contrast view for projection and check-in.</p>
+        </div>
+
+        <article class="card meeting-card fade-rise">
+          <div class="card-head">
+            <h3>Attendance check-in</h3>
+            <span id="attendance-date" class="muted small-text"></span>
+          </div>
+          <div id="attendance-grid" class="attendance-grid"></div>
+        </article>
+
+        <article class="card meeting-card fade-rise">
+          <div class="card-head">
+            <h3>Overdue tasks</h3>
+            <span id="mtg-overdue-count" class="count-pill badge-danger">0</span>
+          </div>
+          <div id="mtg-overdue-list" class="stack-sm"></div>
+        </article>
+
+        <article class="card meeting-card fade-rise">
+          <div class="card-head">
+            <h3>Due this week</h3>
+            <span id="mtg-week-count" class="count-pill">0</span>
+          </div>
+          <div id="mtg-week-list" class="stack-sm"></div>
+        </article>
+
+        <article class="card meeting-card fade-rise">
+          <div class="card-head">
+            <h3>Open questions</h3>
+            <span id="mtg-questions-count" class="count-pill badge-question">0</span>
+          </div>
+          <div id="mtg-questions-list" class="stack-sm"></div>
+        </article>
+      </section>
+
+      <!-- PAGE 3: NOTES (MENTOR ONLY) -->
+      <section id="page-notes" class="page-view stack-lg" hidden>
+        <article class="card fade-rise">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">Mentor only</span>
+              <h2>Paste meeting notes</h2>
+            </div>
+            <div class="upload-wrap">
+              <label for="notes-file" class="btn btn-secondary btn-sm">Upload .txt / .md</label>
+              <input id="notes-file" type="file" accept=".txt,.md,text/plain,text/markdown" class="visually-hidden">
+            </div>
+          </div>
+
+          <div class="stack-md">
+            <div class="field">
+              <label for="notes-input">Meeting notes text</label>
+              <textarea id="notes-input" rows="9" placeholder="Paste meeting notes here or upload a .txt / .md file..."></textarea>
+            </div>
+            <div class="row-actions">
+              <button id="analyse-notes-btn" type="button" class="btn btn-primary">Analyse</button>
+              <button id="clear-notes-btn" type="button" class="btn btn-ghost">Clear</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Analyse Skeleton -->
+        <div id="notes-skeleton" class="card skeleton-card" hidden>
+          <div class="skeleton-line w-35"></div>
+          <div class="skeleton-line w-90"></div>
+          <div class="skeleton-line w-80"></div>
+          <div class="skeleton-line w-60"></div>
+        </div>
+
+        <!-- Parse Error / Raw Output -->
+        <article id="notes-error-card" class="card error-card fade-rise" hidden>
+          <h3>Could not parse AI output</h3>
+          <p id="notes-error-msg" class="form-error"></p>
+          <div class="field">
+            <label for="notes-raw-output">Raw AI output</label>
+            <textarea id="notes-raw-output" rows="6" readonly></textarea>
+          </div>
+        </article>
+
+        <!-- Review & Preview -->
+        <section id="notes-preview" class="stack-lg" hidden>
+          <!-- Confirm Date Prompt -->
+          <article id="confirm-date-card" class="card warning-card fade-rise" hidden>
+            <h3>Confirm date</h3>
+            <p id="confirm-date-hint" class="muted">The meeting date was missing or ambiguous. Nothing is saved until you confirm a date.</p>
+            <div class="confirm-date-row">
+              <div class="field">
+                <label for="confirmed-meeting-date">Meeting date</label>
+                <input id="confirmed-meeting-date" type="date">
+              </div>
+              <button id="confirm-date-btn" type="button" class="btn btn-primary">Confirm date</button>
+            </div>
+          </article>
+
+          <!-- Meeting Metadata -->
+          <article class="card fade-rise">
+            <div class="card-head">
+              <h3>Parsed meeting</h3>
+              <span id="preview-model-tag" class="muted small-text"></span>
+            </div>
+            <div class="preview-meta-grid">
+              <div class="field">
+                <label for="preview-mtg-title">Title</label>
+                <input id="preview-mtg-title" type="text">
+              </div>
+              <div class="field">
+                <label for="preview-mtg-date">Date</label>
+                <input id="preview-mtg-date" type="date">
+              </div>
+              <div class="field">
+                <label for="preview-mtg-time">Time</label>
+                <input id="preview-mtg-time" type="text" placeholder="e.g. 18:00">
+              </div>
+            </div>
+          </article>
+
+          <!-- Unassigned Queue -->
+          <article id="unassigned-card" class="card warning-card fade-rise" hidden>
+            <div class="card-head">
+              <h3>Unassigned queue</h3>
+              <span id="unassigned-count" class="count-pill badge-question">0</span>
+            </div>
+            <p class="muted small-text">These names did not match Members or name variants. Assign an owner or leave unassigned.</p>
+            <div id="unassigned-list" class="stack-sm"></div>
+          </article>
+
+          <!-- Grouped Tasks Preview -->
+          <div id="preview-squad-groups" class="stack-md"></div>
+
+          <!-- Parsed Announcements & Events -->
+          <div class="home-top-grid">
+            <article class="card fade-rise">
+              <div class="card-head">
+                <h3>Announcements</h3>
+                <span id="preview-ann-count" class="count-pill">0</span>
+              </div>
+              <div id="preview-ann-list" class="stack-sm"></div>
+            </article>
+            <article class="card fade-rise">
+              <div class="card-head">
+                <h3>Events</h3>
+                <span id="preview-evt-count" class="count-pill">0</span>
+              </div>
+              <div id="preview-evt-list" class="stack-sm"></div>
+            </article>
+          </div>
+
+          <div class="card apply-bar fade-rise">
+            <p id="apply-summary" class="muted">Review all items above, then apply to Google Sheets.</p>
+            <button id="apply-notes-btn" type="button" class="btn btn-primary">Apply</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- PAGE 4: MENTOR VIEW (MENTOR ONLY) -->
+      <section id="page-mentor" class="page-view stack-lg" hidden>
+        <article class="card fade-rise">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">Mentor only</span>
+              <h2>Squad overview</h2>
+            </div>
+            <span class="muted small-text">Select a squad to open its board</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Squad</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Done</th>
+                  <th scope="col">In progress</th>
+                  <th scope="col">Overdue</th>
+                  <th scope="col">Last activity</th>
+                </tr>
+              </thead>
+              <tbody id="mentor-squads-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card fade-rise">
+          <div class="card-head">
+            <h2>Recent log</h2>
+            <span id="log-count" class="count-pill">0</span>
+          </div>
+          <div id="mentor-logs-list" class="stack-sm"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
